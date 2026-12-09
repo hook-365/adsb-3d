@@ -3653,6 +3653,39 @@ body.chrome-idle .settings-button {
   color: var(--muted);
 }
 
+/* ACARS Drama Jumpseat rows reuse the ACARS list; a category sits where
+   the ACARS label would. */
+#panel-detail .jumpseat .jumpseat-cat {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--acars);
+  background: color-mix(in srgb, var(--acars) 18%, transparent);
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+#panel-detail .jumpseat .jumpseat-error {
+  margin: 0;
+  font-size: 11px;
+  color: var(--warn);
+}
+
+#panel-detail .jumpseat .jumpseat-credit {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+#panel-detail .jumpseat .jumpseat-credit:hover,
+#panel-detail .jumpseat .jumpseat-credit:focus-visible {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
 .acars-decoded {
   margin: 3px 0 4px;
   padding: 3px 7px;

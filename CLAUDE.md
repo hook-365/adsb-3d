@@ -79,7 +79,9 @@ loading toast names; a layer calls `setLoading(key, label | null)`), `feed/feeds
   at `/data/explore/` with the key injected by nginx; the slot's feed id
   carries the place so a city pick is an ordinary feed switch; routes
   are on-demand there, `prefetchRoutes: false`), `voice-calls`,
-  `normalize`.
+  `jumpseat` (ACARS Drama Jumpseat lookup for the selected aircraft by
+  registration, through the nginx `/jumpseat/aircraft` proxy; drawn as a
+  section of the detail card), `normalize`.
 - `aircraft/` — `store`, `reconciler`, `shapes` (vendored tar1090 catalog),
   `shape-geometry` (extrudes silhouettes + merges procedural 3D features),
   `shape-features` (hand/auto-measured feature annotations per shape),
@@ -243,7 +245,11 @@ features get dummy upstreams so the generated nginx config is always valid.
   `ENABLE_VOICE`, `ENABLE_WINDS_ALOFT` — all default `false`. Winds aloft
   need no sidecar: nginx proxies Open-Meteo at `/wx/winds` (hourly cache;
   `WINDS_API_KEY` switches to their paid endpoint) and `world/winds.ts`
-  draws arrows and feeds the aircraft card's wind row. `EXPLORE_PROVIDER` (flyitalyadsb
+  draws arrows and feeds the aircraft card's wind row. `JUMPSEAT_API_KEY`
+  (the operator's own ACARS Drama Jumpseat key) turns on the
+  `/jumpseat/aircraft` proxy: the key and the fixed query live in nginx,
+  answers are cached five minutes, and two `limit_req` zones hold the
+  upstream to 10 requests a minute. `EXPLORE_PROVIDER` (flyitalyadsb
   with `EXPLORE_API_KEY`, or keyless adsb.lol / adsb.fi / airplanes.live)
   turns on the Explore feed (`EXPLORE_FALLBACK_PROVIDER` names a second
   one nginx switches to while the first fails) and `EXPLORE_POLL_S` (default and minimum 10; lower values are raised) its poll

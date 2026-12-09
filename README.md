@@ -85,6 +85,8 @@ explore.
 - **Historical playback**: scrub the last hour, day or week, with a 3D
   airway-density heatmap.
 - **ACARS**: decoded messages on the map and on each aircraft's card.
+- **ACARS Drama**: what crew and dispatch typed to or from the aircraft
+  you select, from the [ACARS Drama](https://acarsdrama.com) network.
 - **Alerts**: emergency squawks, a watchlist and military traffic.
 - **VR and AR**: a walkable diorama on a WebXR headset.
 - **Also**: several receivers in one picker, a free-fly camera, five
@@ -105,6 +107,7 @@ until you turn it on:
 | Winds aloft | `ENABLE_WINDS_ALOFT` |
 | Historical playback and heatmap | `track-service` and TimescaleDB |
 | ACARS | `acars-service` and your own acarshub feed |
+| ACARS Drama messages | `JUMPSEAT_API_KEY` (your own Jumpseat key, free if you feed them) |
 | 3D storms and the other NOAA layers | `weather-service` |
 | VHF voice scanner | an external voice stack, see [docs/VOICE.md](docs/VOICE.md) |
 
@@ -131,7 +134,7 @@ is attached to the v0.6.0 release.
 | | |
 |---|---|
 | [Features](docs/FEATURES.md) | Every layer and panel, with screenshots, and the controls |
-| [Configuration](docs/CONFIGURATION.md) | The one compose example with every setting, plus Explore providers, reverse proxy and upgrading |
+| [Configuration](docs/CONFIGURATION.md) | The one compose example with every setting, plus Explore providers, ACARS Drama, reverse proxy and upgrading |
 | [Voice scanner](docs/VOICE.md) | The optional VHF airband scanner |
 | [Development](docs/DEVELOPMENT.md) | Architecture, dev workflow, regenerating the bundled data, releasing |
 | [Credits](docs/CREDITS.md) | Data sources, with their licences and terms |
@@ -156,7 +159,8 @@ and translations count just as much as code.
 None of the data here is mine, and this only works because other people
 share theirs. Aircraft shapes, colours and refueling tracks come from
 [tar1090](https://github.com/wiedehopf/tar1090). Routes come from
-[adsb.im](https://adsb.im), photos from planespotters.net. Explore traffic
+[adsb.im](https://adsb.im), photos from planespotters.net, crew messages
+from [ACARS Drama](https://acarsdrama.com). Explore traffic
 comes from [FlyItalyADSB](https://flyitalyadsb.com),
 [adsb.lol](https://adsb.lol), [adsb.fi](https://adsb.fi) and
 [airplanes.live](https://airplanes.live). Airspace, procedures and TFRs

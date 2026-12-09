@@ -82,6 +82,10 @@ services:
       # Winds aloft, from Open-Meteo (their free tier is non-commercial).
       # - ENABLE_WINDS_ALOFT=true           # default false
       # - WINDS_API_KEY=                    # optional paid Open-Meteo key
+      # ACARS Drama messages for the aircraft you select, with your own
+      # Jumpseat key (free if you feed them: https://acarsdrama.com). Their
+      # API is for personal projects; ask them before a public instance.
+      # - JUMPSEAT_API_KEY=sk_adjs_xxxx
       # Hide the home tower marker, for privacy on a public instance.
       # - HIDE_TOWER=true                   # default false
       # Remove 3D terrain for everyone. Users can turn it off themselves.
@@ -260,6 +264,33 @@ city it costs one upstream request per interval.
 The provider is credited on screen while the feed is active. Keep that
 visible: it is a licence condition for some of them. If you have a
 receiver, feed them. They run on hobbyist data.
+
+## ACARS Drama
+
+With a `JUMPSEAT_API_KEY`, selecting an aircraft looks up what crew and
+dispatch typed to or from it in the last 24 hours, as heard by the
+[ACARS Drama](https://acarsdrama.com) network, and lists it on the
+aircraft card under your own ACARS messages. It needs no ACARS receiver
+and no `acars-service`, and it works on every feed, Explore included.
+
+- **The key** is your own Jumpseat membership (`sk_adjs_...`). People who
+  feed ACARS Drama get one for free. Their API is for personal projects,
+  so ask them before putting it on a public instance.
+- **It stays in the container.** Browsers call `/jumpseat/aircraft`, which
+  can only ask for one registration's human-typed messages; the key is
+  never sent to a viewer.
+- **It is gentle on their API.** Each aircraft is cached for five minutes
+  and the container asks at most 10 times a minute, however many people
+  are watching.
+- **Most aircraft show nothing.** Only messages a person typed are
+  listed, and most aircraft get none in a day. The section appears only
+  when there is something to read. Aircraft are matched by registration,
+  so one the feed has no registration for is never looked up.
+- **Users can turn it off** with the `ACARS Drama messages` toggle in
+  Settings, Aircraft. Live only: it is hidden during playback.
+
+To check that it works, look for `ACARS Drama Jumpseat enabled` in
+`docker logs adsb-3d`. If the key is refused, the aircraft card says so.
 
 ## Reverse proxy
 

@@ -40,6 +40,8 @@ export const settingsStrings = {
   'settings.aircraft_labels_desc': 'Indicativo / matrícula / hex sobre cada aeronave.',
   'settings.acars_messages': 'Mensajes ACARS',
   'settings.acars_messages_desc': 'Mostrar mensajes de enlace de datos ACARS y el indicador de estado del receptor.',
+  'settings.jumpseat_messages': 'Mensajes de ACARS Drama',
+  'settings.jumpseat_messages_desc': 'Consulta qué recibió la red de ACARS Drama de la aeronave seleccionada.',
   'settings.label_density': 'Densidad de etiquetas',
   'settings.label_density_desc': 'Valores más altos ocultan las etiquetas lejanas al acercar el zoom. 0 mantiene todas visibles.',
   'settings.label_density_all': 'todas',

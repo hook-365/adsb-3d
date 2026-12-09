@@ -40,6 +40,8 @@ export const settingsStrings = {
   'settings.aircraft_labels_desc': 'Callsign / Registrierung / Hex über jedem Flugzeug.',
   'settings.acars_messages': 'ACARS-Meldungen',
   'settings.acars_messages_desc': 'Zeigt ACARS-Datalink-Meldungen und den Empfängerstatus-Chip.',
+  'settings.jumpseat_messages': 'ACARS-Drama-Meldungen',
+  'settings.jumpseat_messages_desc': 'Fragt ab, was das ACARS-Drama-Netz vom ausgewählten Flugzeug empfangen hat.',
   'settings.label_density': 'Beschriftungsdichte',
   'settings.label_density_desc': 'Höhere Werte blenden beim Hineinzoomen weiter entfernte Beschriftungen aus. 0 hält alle Beschriftungen sichtbar.',
   'settings.label_density_all': 'alle',

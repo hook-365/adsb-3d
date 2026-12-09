@@ -125,6 +125,8 @@ export interface Settings {
   labelDensity: number;
   /** Subscribe to the ACARS message stream + render its UI. */
   acarsMessages: boolean;
+  /** Ask ACARS Drama Jumpseat about the selected aircraft (feed/jumpseat.ts). */
+  jumpseatMessages: boolean;
   /** Drop a fading ping on the map where a positioned ACARS message reports. */
   acarsPings: boolean;
   /**
@@ -333,6 +335,7 @@ const DEFAULTS: Settings = {
   aircraftLabels: true,
   labelDensity: 0,
   acarsMessages: true,
+  jumpseatMessages: true,
   acarsPings: true,
   dioramaClip: false,
   dioramaSize: 0.9,

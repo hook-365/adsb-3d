@@ -522,6 +522,33 @@ if [ "${ENABLE_WINDS_ALOFT_JS}" = "true" ]; then
 fi
 export WINDS_DISABLED_DIRECTIVE WINDS_UPSTREAM_HOST WINDS_KEY_ARG
 
+# ── ACARS Drama Jumpseat (JUMPSEAT_API_KEY) ───────────────────────────────
+# With a key, selecting an aircraft looks up what the ACARS Drama network
+# heard from it (feed/jumpseat.ts) through the /jumpseat/aircraft proxy.
+# The key is the operator's own Jumpseat membership (people who feed ACARS
+# Drama get one; their API is for personal projects): it is rendered into
+# nginx only, never into config.js. A key with characters that could not
+# sit inside a quoted nginx string is ignored rather than stopping the
+# container over an optional feature.
+JUMPSEAT_ENABLED_JS=false
+JUMPSEAT_DISABLED_DIRECTIVE="return 404;"
+JUMPSEAT_AUTH_DIRECTIVE=""
+if [ -n "${JUMPSEAT_API_KEY:-}" ]; then
+    if printf '%s' "${JUMPSEAT_API_KEY}" | grep -qE '^[A-Za-z0-9_.~-]+$'; then
+        JUMPSEAT_ENABLED_JS=true
+        JUMPSEAT_DISABLED_DIRECTIVE=""
+        JUMPSEAT_AUTH_DIRECTIVE='proxy_set_header Authorization "Bearer '"${JUMPSEAT_API_KEY}"'";'
+        case "${JUMPSEAT_API_KEY}" in
+            sk_adjs_*) ;;
+            *) echo "[WARNING] JUMPSEAT_API_KEY does not start with sk_adjs_; ACARS Drama may reject it" ;;
+        esac
+        echo "ACARS Drama Jumpseat enabled - /jumpseat/aircraft proxied to api.jumpseat.acarsdrama.com (held to 10 requests a minute)"
+    else
+        echo "[WARNING] JUMPSEAT_API_KEY may only contain letters, digits, '_', '.', '~' and '-'; ignoring it"
+    fi
+fi
+export JUMPSEAT_DISABLED_DIRECTIVE JUMPSEAT_AUTH_DIRECTIVE
+
 # Generate config.js from environment variables
 cat > /usr/share/nginx/html/config.js <<EOF
 // Auto-generated configuration from environment variables
@@ -588,6 +615,12 @@ window.WEATHER3D_CONFIG = {
 // enabled, the settings panel shows the "Winds aloft" rows.
 window.WINDS_CONFIG = {
     enabled: ${ENABLE_WINDS_ALOFT_JS}
+};
+
+// ACARS Drama Jumpseat lookups for the selected aircraft, through the
+// /jumpseat/aircraft proxy (JUMPSEAT_API_KEY). The key stays in nginx.
+window.JUMPSEAT_CONFIG = {
+    enabled: ${JUMPSEAT_ENABLED_JS}
 };
 
 // Voice scanner configuration (VHF AM aviation voice).
@@ -1039,7 +1072,7 @@ export DNS_RESOLVER
 # idempotent. Previously this step read-and-overwrote conf.d/default.conf in
 # place, so the ### DYNAMIC_FEED_*_BLOCKS ### markers were consumed on first
 # boot and a restart silently kept stale (or doubled-up) feed blocks.
-envsubst '${ADSB3D_USER_AGENT} ${ROUTES_DISABLED_DIRECTIVE} ${WINDS_DISABLED_DIRECTIVE} ${WINDS_UPSTREAM_HOST} ${WINDS_KEY_ARG} ${EXPLORE_DISABLED_DIRECTIVE} ${EXPLORE_POLL_S} ${EXPLORE_UPSTREAM_HOST} ${EXPLORE_UPSTREAM_PATH} ${EXPLORE_AUTH_DIRECTIVE} ${EXPLORE_FALLBACK_HOST} ${EXPLORE_FALLBACK_PATH} ${EXPLORE_FALLBACK_AUTH_DIRECTIVE} ${EXPLORE_FALLBACK_DIRECTIVE} ${EXPLORE_FALLBACK_DISABLED_DIRECTIVE} ${FEEDER_HOST} ${FEEDER_HOSTNAME} ${TRACK_API_HOST} ${ACARS_API_HOST} ${WEATHER_API_HOST} ${VOICE_STREAM_HOST} ${VOICE_EVENTS_HOST} ${VFRMAP_CYCLE} ${CORS_HEADERS} ${REAL_IP_DIRECTIVES} ${DNS_RESOLVER}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
+envsubst '${ADSB3D_USER_AGENT} ${ROUTES_DISABLED_DIRECTIVE} ${WINDS_DISABLED_DIRECTIVE} ${WINDS_UPSTREAM_HOST} ${WINDS_KEY_ARG} ${JUMPSEAT_DISABLED_DIRECTIVE} ${JUMPSEAT_AUTH_DIRECTIVE} ${EXPLORE_DISABLED_DIRECTIVE} ${EXPLORE_POLL_S} ${EXPLORE_UPSTREAM_HOST} ${EXPLORE_UPSTREAM_PATH} ${EXPLORE_AUTH_DIRECTIVE} ${EXPLORE_FALLBACK_HOST} ${EXPLORE_FALLBACK_PATH} ${EXPLORE_FALLBACK_AUTH_DIRECTIVE} ${EXPLORE_FALLBACK_DIRECTIVE} ${EXPLORE_FALLBACK_DISABLED_DIRECTIVE} ${FEEDER_HOST} ${FEEDER_HOSTNAME} ${TRACK_API_HOST} ${ACARS_API_HOST} ${WEATHER_API_HOST} ${VOICE_STREAM_HOST} ${VOICE_EVENTS_HOST} ${VFRMAP_CYCLE} ${CORS_HEADERS} ${REAL_IP_DIRECTIVES} ${DNS_RESOLVER}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 
 # Then, insert dynamic feed blocks at placeholders
 if [ -n "$FEED_DATA_BLOCKS" ]; then

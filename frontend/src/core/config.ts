@@ -57,6 +57,12 @@ export const WINDS_ENABLED: boolean =
   typeof window !== 'undefined' &&
   (window as { WINDS_CONFIG?: { enabled?: boolean } }).WINDS_CONFIG?.enabled === true;
 
+// ACARS Drama Jumpseat lookups for the selected aircraft, through the
+// /jumpseat/aircraft proxy; on when the deploy has a JUMPSEAT_API_KEY.
+export const JUMPSEAT_ENABLED: boolean =
+  typeof window !== 'undefined' &&
+  (window as { JUMPSEAT_CONFIG?: { enabled?: boolean } }).JUMPSEAT_CONFIG?.enabled === true;
+
 // Scene scale: 1 unit = 1 nautical mile horizontally. Vertical exaggeration
 // (4x by default: enough to read, not enough to turn terrain into cliffs) is the altitudeExaggeration
 // setting, applied in core/coords.ts.

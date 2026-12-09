@@ -1,7 +1,7 @@
 import type { Aircraft } from '../core/types';
 import type { AircraftStore } from '../aircraft/store';
 import { distanceFromHomeNm } from '../core/coords';
-import { HOME } from '../core/config';
+import { HOME, JUMPSEAT_ENABLED } from '../core/config';
 import { fetchPhoto, type PhotoInfo } from './aircraft-photo';
 import { ensureRoute, getRoute, type RouteInfo } from '../feed/routes';
 import { fmtAltitude, fmtDistance, fmtSpeed, fmtVerticalRate } from '../core/units';
@@ -17,6 +17,17 @@ import { airspeed, getWinds, windAt, windComponents, windsActive } from '../worl
 import { centreAt, centresActive, getCentres, subscribeCentres } from '../world/artcc';
 import { activityOf, subscribeActivity, type Activity } from '../world/activity';
 import type { AcarsMessage } from '../feed/acars';
+import {
+  ensureJumpseat,
+  getJumpseat,
+  getJumpseatProblem,
+  JUMPSEAT_WINDOW_H,
+  jumpseatReg,
+  subscribeJumpseat,
+  type JumpseatCategory,
+  type JumpseatMessage,
+} from '../feed/jumpseat';
+import { getTimeContext } from '../core/time-context';
 import { escapeHtml } from './html';
 
 // Detail card pinned under the aircraft list. Re-renders every store
@@ -198,6 +209,13 @@ export function createAircraftDetail(
   const acarsCountEl = document.getElementById('detail-acars-count')!;
   const acarsLastEl = document.getElementById('detail-acars-last')!;
   const acarsListEl = document.getElementById('detail-acars-list')!;
+  const jumpseatSection = document.getElementById('detail-jumpseat') as HTMLElement;
+  const jumpseatCountEl = document.getElementById('detail-jumpseat-count')!;
+  const jumpseatListEl = document.getElementById('detail-jumpseat-list')!;
+  const jumpseatErrorEl = document.getElementById('detail-jumpseat-error')!;
+  const jumpseatCreditEl = document.getElementById('detail-jumpseat-credit')!;
+  jumpseatCreditEl.textContent = t('detail.jumpseat_credit');
+  jumpseatCreditEl.title = t('detail.jumpseat_credit_title', { hours: JUMPSEAT_WINDOW_H });
 
   let selectedHex: string | null = null;
   let pendingRoute: string | null = null;
@@ -566,6 +584,7 @@ export function createAircraftDetail(
 
     updateAutopilot(a);
     updateAcars(a);
+    updateJumpseat(a);
     updatePhase(a);
     updateRoute(a);
     updatePhoto(a);
@@ -642,6 +661,77 @@ export function createAircraftDetail(
       age: fmtAcarsAge(newest.time),
     });
     acarsListEl.innerHTML = messages.map(renderAcarsRow).join('');
+  }
+
+  const JUMPSEAT_CATEGORY_LABELS: Record<JumpseatCategory, StringKey> = {
+    animals: 'detail.jumpseat_cat_animals',
+    badpax: 'detail.jumpseat_cat_badpax',
+    crewing_ops: 'detail.jumpseat_cat_crewing_ops',
+    emergencies_failures: 'detail.jumpseat_cat_emergencies_failures',
+    excreta: 'detail.jumpseat_cat_excreta',
+    medical: 'detail.jumpseat_cat_medical',
+    ride_reports: 'detail.jumpseat_cat_ride_reports',
+    top_shelf: 'detail.jumpseat_cat_top_shelf',
+    wtf: 'detail.jumpseat_cat_wtf',
+    wx: 'detail.jumpseat_cat_wx',
+  };
+
+  function renderJumpseatRow(m: JumpseatMessage): string {
+    const cats = m.categories
+      .map((c) => `<span class="jumpseat-cat" data-cat="${c}">${escapeHtml(t(JUMPSEAT_CATEGORY_LABELS[c]))}</span>`)
+      .join('');
+    const idParts: string[] = [];
+    if (m.flight) idParts.push(escapeHtml(m.flight));
+    if (m.direction) idParts.push(t(m.direction === 'from' ? 'detail.jumpseat_from' : 'detail.jumpseat_to'));
+    const meta = idParts.length ? `<div class="acars-meta">${idParts.join(' · ')}</div>` : '';
+    const text = escapeHtml(m.text).replace(/\n/g, '<br>');
+    return `<li class="acars-msg">${cats}<span class="acars-age">${fmtAcarsAge(m.time)}</span>${meta}<div class="acars-text">${text}</div></li>`;
+  }
+
+  // What the list last drew, so the 1 Hz refresh only touches the DOM when
+  // the rows or their ages (to the minute) have changed.
+  let jumpseatDrawn = '';
+  // A lookup waits until the aircraft has stayed selected this long, so
+  // clicking through a row of aircraft does not spend one on each.
+  const JUMPSEAT_DWELL_MS = 800;
+  let selectedAtMs = 0;
+
+  // Messages the ACARS Drama network heard from this aircraft (feed/jumpseat.ts).
+  // Live only: a lookup reaches back from now, which says nothing about the
+  // moment a playback is showing.
+  function updateJumpseat(a: Aircraft): void {
+    const reg = jumpseatReg(a.registration);
+    if (!JUMPSEAT_ENABLED || !reg || !getSettings().jumpseatMessages || getTimeContext().mode !== 'live') {
+      jumpseatSection.hidden = true;
+      return;
+    }
+    if (Date.now() - selectedAtMs >= JUMPSEAT_DWELL_MS) ensureJumpseat(reg);
+    // A refused key is the one thing the card says without messages to
+    // show: an empty answer stays hidden, a broken setup does not.
+    const problem = getJumpseatProblem();
+    if (problem) {
+      jumpseatSection.hidden = false;
+      if (jumpseatDrawn === problem) return;
+      jumpseatDrawn = problem;
+      jumpseatErrorEl.textContent = t(problem === 'key' ? 'detail.jumpseat_error_key' : 'detail.jumpseat_error_membership');
+      jumpseatErrorEl.hidden = false;
+      jumpseatCountEl.hidden = true;
+      jumpseatListEl.innerHTML = '';
+      return;
+    }
+    const messages = getJumpseat(reg);
+    if (messages.length === 0) {
+      jumpseatSection.hidden = true;
+      return;
+    }
+    jumpseatSection.hidden = false;
+    jumpseatErrorEl.hidden = true;
+    jumpseatCountEl.hidden = false;
+    const signature = `${reg}|${messages.map((m) => m.id).join(',')}|${Math.floor(Date.now() / 60000)}`;
+    if (signature === jumpseatDrawn) return;
+    jumpseatDrawn = signature;
+    jumpseatCountEl.textContent = String(messages.length);
+    jumpseatListEl.innerHTML = messages.map(renderJumpseatRow).join('');
   }
 
   function renderChips(a: Aircraft): void {
@@ -732,23 +822,31 @@ export function createAircraftDetail(
     if (!selectedHex) return;
     if (hex === '' || hex === selectedHex) render();
   });
-  // render() only actually depends on four settings keys: acarsMessages
-  // (section visibility) and the three unit choices consumed by
+  // A Jumpseat answer lands some time after the selection that asked for it.
+  subscribeJumpseat((reg) => {
+    if (!selectedHex) return;
+    if (jumpseatReg(store.snapshot.get(selectedHex)?.registration) === reg) render();
+  });
+  // render() only actually depends on five settings keys: acarsMessages
+  // and jumpseatMessages (section visibility) and the three unit choices consumed by
   // fmtAltitude/fmtSpeed/fmtDistance/fmtVerticalRate. Every other settings
   // change (theme, basemap, VR quality, ...) fired a full innerHTML
   // rebuild for nothing at up to 1Hz store-driven churn already competing
-  // for the frame. Skip render() unless one of those four actually moved.
+  // for the frame. Skip render() unless one of those five actually moved.
   let lastAcarsMessages = getSettings().acarsMessages;
+  let lastJumpseatMessages = getSettings().jumpseatMessages;
   let lastAltitudeUnit = getSettings().altitudeUnit;
   let lastSpeedUnit = getSettings().speedUnit;
   let lastDistanceUnit = getSettings().distanceUnit;
   subscribeSettings((s) => {
     const changed =
       s.acarsMessages !== lastAcarsMessages ||
+      s.jumpseatMessages !== lastJumpseatMessages ||
       s.altitudeUnit !== lastAltitudeUnit ||
       s.speedUnit !== lastSpeedUnit ||
       s.distanceUnit !== lastDistanceUnit;
     lastAcarsMessages = s.acarsMessages;
+    lastJumpseatMessages = s.jumpseatMessages;
     lastAltitudeUnit = s.altitudeUnit;
     lastSpeedUnit = s.speedUnit;
     lastDistanceUnit = s.distanceUnit;
@@ -758,6 +856,7 @@ export function createAircraftDetail(
   return {
     setSelected(hex) {
       selectedHex = hex;
+      selectedAtMs = Date.now();
       pendingRoute = null;
       pendingPhotoHex = null;
       photoLink.hidden = true;

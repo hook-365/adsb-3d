@@ -9,7 +9,7 @@ import {
 } from '../core/settings';
 import { t } from '../core/i18n';
 import { MOBILE_BREAKPOINT_PX, setAircraftListExpanded } from './panel-toggle';
-import { WEATHER3D_ENABLED, WINDS_ENABLED } from '../core/config';
+import { JUMPSEAT_ENABLED, WEATHER3D_ENABLED, WINDS_ENABLED } from '../core/config';
 import { subscribeUpdateInfo } from '../core/update-check';
 import { routesEnabled } from '../feed/routes';
 import { isBasemapAvailable } from '../core/basemaps';
@@ -142,6 +142,7 @@ export const PANEL_EXCLUDED_KEYS: Record<string, string> = {
         windsAloft: 'row is gated on ENABLE_WINDS_ALOFT',
         windsLevel: 'row is gated on ENABLE_WINDS_ALOFT',
       }),
+  ...(JUMPSEAT_ENABLED ? {} : { jumpseatMessages: 'row is gated on JUMPSEAT_API_KEY' }),
 };
 
 export const SETTINGS_SCHEMA: SettingsSection[] = [
@@ -260,6 +261,16 @@ export const SETTINGS_SCHEMA: SettingsSection[] = [
         label: t('settings.acars_messages'),
         description: t('settings.acars_messages_desc'),
       },
+      ...(JUMPSEAT_ENABLED
+        ? [
+            {
+              kind: 'toggle' as const,
+              key: 'jumpseatMessages' as const,
+              label: t('settings.jumpseat_messages'),
+              description: t('settings.jumpseat_messages_desc'),
+            },
+          ]
+        : []),
       {
         kind: 'text',
         key: 'alertWatchlist',
@@ -777,7 +788,7 @@ const SECTION_LAYOUT: Record<string, readonly RowGroupSpec[]> = {
   aircraft: [
     { heading: t('settings.group_marker'), ids: ['aircraftShape', 'smoothMotion', 'groundSprites', 'altitudeLines'] },
     { heading: t('settings.group_trails'), ids: ['historyTrails', 'trailLength'] },
-    { heading: t('settings.group_labels'), ids: ['aircraftLabels', 'labelDensity', 'acarsMessages'] },
+    { heading: t('settings.group_labels'), ids: ['aircraftLabels', 'labelDensity', 'acarsMessages', 'jumpseatMessages'] },
     { heading: t('settings.group_alerts'), ids: ['alertWatchlist', 'alertMilitary', 'alertSound'] },
   ],
   map: [

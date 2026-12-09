@@ -71,6 +71,10 @@ services:
       # Winds aloft, from Open-Meteo (their free tier is non-commercial).
       # - ENABLE_WINDS_ALOFT=true           # default false
       # - WINDS_API_KEY=                    # optional paid Open-Meteo key
+      # ACARS Drama messages for the aircraft you select, with your own
+      # Jumpseat key (free if you feed them: https://acarsdrama.com). Their
+      # API is for personal projects; ask them before a public instance.
+      # - JUMPSEAT_API_KEY=sk_adjs_xxxx
       # Hide the home tower marker, for privacy on a public instance.
       # - HIDE_TOWER=true                   # default false
       # Remove 3D terrain for everyone. Users can turn it off themselves.

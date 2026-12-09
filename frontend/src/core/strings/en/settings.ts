@@ -41,6 +41,8 @@ export const settingsStrings = {
   'settings.aircraft_labels_desc': 'Callsign / registration / hex above each aircraft.',
   'settings.acars_messages': 'ACARS messages',
   'settings.acars_messages_desc': 'Show ACARS datalink messages and the receiver status chip.',
+  'settings.jumpseat_messages': 'ACARS Drama messages',
+  'settings.jumpseat_messages_desc': 'Look up what the ACARS Drama network heard from the aircraft you select.',
   'settings.label_density': 'Label density',
   'settings.label_density_desc': 'Higher values hide farther-away labels when zoomed in. 0 keeps every label visible.',
   'settings.label_density_all': 'all',

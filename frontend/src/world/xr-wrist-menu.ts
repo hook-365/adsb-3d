@@ -445,6 +445,7 @@ export const WRIST_MENU_EXCLUDED: Readonly<Partial<Record<keyof Settings, string
   altitudeExaggeration: 'changing it reloads the page, which would kill the XR session',
   trailLength: 'slider needs the stepper pattern and page space; panel-only for now',
   acarsPings: 'map decoration toggle; panel-only to keep the wrist pages lean',
+  jumpseatMessages: 'ACARS Drama lookups are drawn only in the detail card, which a headset does not show; panel-only',
   weatherRadar: 'map decoration toggle; panel-only to keep the wrist pages lean',
   weatherStorms3d: 'map decoration toggle gated on ENABLE_WEATHER3D; panel-only to keep the wrist pages lean',
   weatherFreezingLevel: 'map decoration toggle gated on ENABLE_WEATHER3D; panel-only to keep the wrist pages lean',

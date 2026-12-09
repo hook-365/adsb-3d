@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - **Air refueling tracks.** There's a new `Refueling tracks` toggle (Settings, Map, Navigation; off by default, US only) that draws the published military refueling tracks on the ground with their names. When a military aircraft is flying along one, its card says so ("On refueling track AR-321") and names whoever is in formation with it.
+- **ACARS Drama messages on the aircraft card** (`JUMPSEAT_API_KEY`, off without one). Select an aircraft and its card lists what crew and dispatch typed to or from it in the last 24 hours, as heard by the [ACARS Drama](https://acarsdrama.com) network. It needs no ACARS receiver of your own, so it works on Explore too. Most aircraft have nothing typed to them in a day, so the section only shows up when there's something to read. You bring your own Jumpseat key (free if you feed them); the container keeps it out of the browser and asks ACARS Drama at most 10 times a minute (#20).
 - **A key for the airport label colours.** The dot on an airport label is the weather there (green VFR, blue MVFR, red IFR, magenta LIFR), and nothing said so. The airport card now lists all four with what they mean and lights up the current one, and hovering a label shows its category.
 
 ### Changed
@@ -23,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **A giant, flat E-2 or C-2.** The Hawkeye and the Greyhound were drawn about sixty times too big, lying flat across the map, on the ground and in the air. Their drawing is traced at a different scale from every other one and we ignored the note that says so. They're the right size now (#21).
 - **3D storms hidden by 3D terrain.** Over ground higher than about 500 m (Denver, the mountains around Los Angeles) the terrain was drawn right over the storms above it, on a monitor and in a headset. A storm is now only hidden by a mountain that's actually in front of it (#19).
 - **Centre boundaries under the terrain.** With 3D terrain on, the control centre outlines could end up at sea level after a page load or a feed switch. They now rebuild once the terrain has loaded, like the other ground layers.
 
