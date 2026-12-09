@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+---
+
+## [0.16.0] - 2026-12-09
+
 ### Added
 
 - **Air refueling tracks.** There's a new `Refueling tracks` toggle (Settings, Map, Navigation; off by default, US only) that draws the published military refueling tracks on the ground with their names. When a military aircraft is flying along one, its card says so ("On refueling track AR-321") and names whoever is in formation with it.
