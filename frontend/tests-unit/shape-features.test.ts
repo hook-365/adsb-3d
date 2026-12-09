@@ -214,6 +214,20 @@ describe('whole catalog', () => {
     warn.mockRestore();
   });
 
+  // The C-2 / E-2 drawing is traced at 100x and scaled down by a transform
+  // on its group; ignoring that drew it sixty times too big (issue #21).
+  it('every silhouette is the size of a marker', () => {
+    const reference = getSilhouetteGeometry('airliner')!.boundingSphere!.radius;
+    for (const name of Object.keys(shapesData.shapes)) {
+      const geom = getSilhouetteGeometry(name);
+      if (!geom) continue;
+      geom.computeBoundingSphere();
+      const ratio = geom.boundingSphere!.radius / reference;
+      expect(ratio, name).toBeGreaterThan(0.3);
+      expect(ratio, name).toBeLessThan(3);
+    }
+  });
+
   it('drawing-only shapes fall back to the plain marker', () => {
     expect(getShapeDef('ground_unknown')).toBeNull();
     expect(getSilhouetteGeometry('ground_unknown')).toBeNull();

@@ -17,6 +17,13 @@ export interface ShapeDef {
   // one finished drawing in `svg` instead of a viewBox and a path.
   viewBox: string;
   strokeScale?: number;
+  /**
+   * An SVG transform tar1090 puts on the drawing's group: the path is in
+   * its own units and only lands in the viewBox once this is applied
+   * (the C-2 / E-2 drawing is traced at 100x and mirrored). Anything
+   * that reads `path` has to apply it; see `shapeGroupOpen`.
+   */
+  transform?: string;
   // Most shapes have a single `d` path string; a few (gyrocopter, etc.)
   // are multi-path arrays that draw multiple subpaths with the same fill.
   path: string | string[];
@@ -114,6 +121,11 @@ function buildRawSvg(svg: string): string {
     .replace(/fill:#5a5a5a/g, 'fill:#fff');
 }
 
+/** The opening `<g>` every reader of a shape's paths wraps them in. */
+export function shapeGroupOpen(def: ShapeDef): string {
+  return def.transform ? `<g transform="${def.transform}">` : '<g>';
+}
+
 function buildSvg(def: ShapeDef): string {
   if (def.svg) return buildRawSvg(def.svg);
   // Render with white fill + black stroke. The stroke width is given in
@@ -134,8 +146,10 @@ function buildSvg(def: ShapeDef): string {
   }
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${def.viewBox}">`,
+    shapeGroupOpen(def),
     ...mainPathTags,
     ...accentPaths,
+    `</g>`,
     `</svg>`,
   ].join('');
 }

@@ -12,7 +12,7 @@ import {
 import { Float32BufferAttribute, Vector2 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { getShapeDef } from './shapes';
+import { getShapeDef, shapeGroupOpen } from './shapes';
 import { getShapeFeatures, type FuselageFeature, type ShapeFeatures } from './shape-features';
 import fuselageProfilesJson from './fuselage-profiles.json';
 
@@ -93,7 +93,12 @@ function build(shapeName: string): BufferGeometry | null {
   const paths = Array.isArray(def.path) ? def.path : [def.path];
   const svgText = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${def.viewBox}">`,
+    // The group carries the drawing's own transform, when it has one:
+    // without it a path traced in other units (the C-2 / E-2, at 100x)
+    // comes out many times the size of the marker (issue #21).
+    shapeGroupOpen(def),
     ...paths.map((d) => `<path d="${d}"/>`),
+    `</g>`,
     `</svg>`,
   ].join('');
   let shapes: Shape[] = [];
