@@ -1082,7 +1082,15 @@ body:has(#aircraft-panel:not(.collapsed)) .settings-panel {
   letter-spacing: 0.02em;
   line-height: 1.4;
   pointer-events: auto;
-  white-space: nowrap;
+  /* One line while it fits; on a narrow or heavily zoomed window it wraps
+     inside the viewport instead of running off the left edge. The width
+     is the content's own, never the space left of `right`, so the
+     stacking measurement in ui/hud.ts sees the same number either way. */
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  text-align: right;
+  transition: bottom 0.7s ease;
 }
 
 .map-attribution a {
@@ -2246,6 +2254,21 @@ body.chrome-idle #acars-toggle,
 body.chrome-idle .settings-button {
   opacity: 0;
   pointer-events: none;
+}
+
+/* The credit rides above the footer when it cannot share its last row
+   (stacked, or a phone-width window). Once the footer has faded there is
+   nothing left to clear, and a tall wrapped footer would leave the credit
+   floating mid-screen, so it settles into the corner until the chrome
+   wakes. The id outranks the docked rules further down. */
+html[data-attribution-stacked] body.chrome-idle #map-attribution {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+}
+
+@media (max-width: 600px) {
+  body.chrome-idle #map-attribution {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  }
 }
 
 /* Footer camera-mode switch (ui/camera-mode.ts): two icon segments joined

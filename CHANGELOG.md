@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The map credit no longer floats mid-screen.** On a narrow or heavily zoomed window the credit sits above the footer, and it stayed up there after the spin faded the rest of the UI. It now drops to the bottom corner while the UI is hidden and comes back up when it wakes. It also wraps instead of running off the left edge (#22).
+
 ---
 
 ## [0.16.0] - 2026-12-09
