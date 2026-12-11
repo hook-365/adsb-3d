@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **The map credit no longer floats mid-screen.** On a narrow or heavily zoomed window the credit sits above the footer, and it stayed up there after the spin faded the rest of the UI. It now drops to the bottom corner while the UI is hidden and comes back up when it wakes. It also wraps instead of running off the left edge (#22).
 
+### Security
+
+- **Python services on a current base image.** `track-service`, `acars-service` and `weather-service` now build from `python:3.11.18-slim` (was `python:3.11.13-slim`, last rebuilt August 2025), picking up five rounds of Python security fixes and the current Debian packages. No code changes.
+
 ---
 
 ## [0.16.0] - 2026-12-09
