@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Security
 
 - **`/stats/database` no longer lists the database's tables.** The endpoint is reachable through the viewer's `/api/` proxy without a login, and it returned the name and size of every table in the `public` schema. It now returns only the total size, the compression state and the two row counts. Nothing in the viewer used the list. Found by a network scan of a live install.
+- **The docs now say what a public install exposes.** The reverse proxy section of the configuration guide lists the backend APIs that anyone who can load the viewer can call without a login, and where to put a login if you want one. The `docker run` example for `track-service` binds its port to `127.0.0.1` instead of every interface.
 - **Python services on a current base image.** `track-service`, `acars-service` and `weather-service` now build from `python:3.11.18-slim` (was `python:3.11.13-slim`, last rebuilt August 2025), picking up five rounds of Python security fixes and the current Debian packages. No code changes.
 
 ---

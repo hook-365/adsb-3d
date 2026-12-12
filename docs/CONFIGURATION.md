@@ -305,6 +305,16 @@ from it:
 - **Serve HTTPS if you want VR or AR.** Browsers only offer WebXR on a
   secure origin.
 
+**What becomes public.** Anyone who can load the viewer can also call
+its backends, with no login: the track API at `/api/`, the ACARS API at
+`/acars-api/` and the weather API at `/weather-api/`, including their
+Swagger pages (`/api/docs`). That is everything the viewer itself shows
+(tracks, statistics, decoded ACARS messages), just in raw form. If your
+install should be private, put the login on the proxy host; adsb-3d has
+none of its own. The backend services and the database need no published
+ports, and the example above gives them none. Keep it that way, or bind
+any port you add for debugging to `127.0.0.1`.
+
 `/health` answers `OK` once the container is up. The settings that go
 with a proxy (`BASE_PATH`, `TRUSTED_PROXY_CIDR`, `CORS_ALLOW_ORIGIN`) are
 in the example above. The container sends its own security headers and

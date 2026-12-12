@@ -66,7 +66,7 @@ app = FastAPI(
 # CORS for 3D viewer access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # LAN only, no authentication needed
+    allow_origins=["*"],  # read-only public data; the viewer proxies this API at /api/ with no login
     allow_methods=["*"],
     allow_headers=["*"],
 )

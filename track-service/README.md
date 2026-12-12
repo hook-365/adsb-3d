@@ -201,12 +201,17 @@ docker build -t adsb-track-service .
 
 # Run container
 docker run -d \
-  -p 8000:8000 \
+  -p 127.0.0.1:8000:8000 \
   -e FEEDER_URL=http://ultrafeeder \
   -e DB_HOST=timescaledb-adsb \
   -e DB_PASSWORD=your_password \
   adsb-track-service
 ```
+
+The API has no authentication. In the normal compose setup it publishes
+no port at all: the `adsb-3d` container reaches it over the Docker network
+and proxies it at `/api/`. If you publish the port yourself, bind it to
+`127.0.0.1` as above, or everyone on your network can query it directly.
 
 ## Shared Database Pool
 
