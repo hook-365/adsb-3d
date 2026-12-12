@@ -2169,20 +2169,15 @@ async def get_time_analysis(days: int = Query(7, ge=1, le=90)):
 
 @app.get("/stats/database")
 async def get_database_stats():
-    """Get database size and health statistics"""
+    """Get database size and health statistics
+
+    Deliberately no per-table listing: this endpoint is reachable by anyone
+    who can load the viewer, and the table inventory of the database is
+    nobody's business but the operator's (use psql for that).
+    """
     queries = {
         'total_size': """
             SELECT pg_size_pretty(pg_database_size(current_database())) as size
-        """,
-        'table_sizes': """
-            SELECT
-                schemaname,
-                tablename,
-                pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as size,
-                pg_total_relation_size(schemaname||'.'||tablename) as size_bytes
-            FROM pg_tables
-            WHERE schemaname = 'public'
-            ORDER BY size_bytes DESC
         """,
         'compression_stats': """
             SELECT
@@ -2208,20 +2203,11 @@ async def get_database_stats():
     try:
         async with db_pool.acquire(timeout=DB_ACQUIRE_TIMEOUT) as conn:
             total_size = await conn.fetchrow(queries['total_size'])
-            table_sizes = await conn.fetch(queries['table_sizes'])
             compression = await conn.fetchrow(queries['compression_stats'])
             row_counts = await conn.fetch(queries['row_counts'])
 
         return {
             'database_size': total_size['size'],
-            'tables': [
-                {
-                    'schema': row['schemaname'],
-                    'table': row['tablename'],
-                    'size': row['size']
-                }
-                for row in table_sizes
-            ],
             'compression': {
                 'enabled': compression['compression_enabled'],
                 'total_chunks': compression['total_chunks'],
