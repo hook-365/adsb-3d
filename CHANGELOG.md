@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - **The aircraft shape button fades with the rest of the UI.** It stayed lit in the top corner while the spin hid everything around it (#22).
+- **Procedure data moves to a new FAA edition on the day it takes effect.** The FAA's "current" edition can lag the changeover by days, which left the airport card saying the data was out of date. The daily refresh now also asks for the "next" edition and uses it once its date has arrived.
 
 ---
 

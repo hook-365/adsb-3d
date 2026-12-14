@@ -38,14 +38,14 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-API = "https://external-api.faa.gov/apra/cifp/chart?edition=current"
+API = "https://external-api.faa.gov/apra/cifp/chart?edition="
 HERE = Path(__file__).resolve().parent
 UA = {"User-Agent": os.environ.get("ADSB3D_USER_AGENT", "adsb-3d-refresh-cifp"), "Accept": "application/json"}
 FILES = ("procedures-index.json", "procedures.pack", "navdata.json")
 
 
-def current_url() -> str:
-    with urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=60) as resp:
+def edition_url(which: str) -> str:
+    with urllib.request.urlopen(urllib.request.Request(API + which, headers=UA), timeout=60) as resp:
         url = json.loads(resp.read().decode("utf-8"))["edition"][0]["product"]["url"]
     # The answer picks what gets downloaded: hold it to the FAA's own hosts.
     host = url.split("/")[2] if url.startswith("https://") else ""
@@ -61,6 +61,23 @@ def effective_of(name: str) -> str | None:
         return datetime.date(2000 + int(digits[0:2]), int(digits[2:4]), int(digits[4:6])).isoformat()
     except (ValueError, IndexError):
         return None
+
+
+def current_url(today: str | None = None) -> str:
+    """The edition in effect today. The FAA's "current" can stay on the old
+    edition for days after the new one takes effect, while "next" already
+    names it, so ask for both and take the newest that has started."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    url = edition_url("current")
+    try:
+        nxt = edition_url("next")
+    except (OSError, ValueError, KeyError, IndexError, SystemExit) as e:
+        print(f"next edition not available ({e}); using current", file=sys.stderr)
+        return url
+    started = effective_of(nxt.rsplit("/", 1)[-1])
+    if started and started <= today and started > (effective_of(url.rsplit("/", 1)[-1]) or ""):
+        return nxt
+    return url
 
 
 def build(url: str, out: Path | None) -> None:
