@@ -2,8 +2,8 @@ import { getSettings, subscribeSettings } from '../core/settings';
 
 // "Beautiful orbit": while the auto-orbit spins and the hand is still for
 // two seconds,
-// the chrome steps aside: HUD, status bar, the list and ACARS toggles and
-// the settings gear fade out (style.css `body.chrome-idle`). Any pointer
+// the chrome steps aside: HUD, status bar, the list and ACARS toggles, the
+// shape chip and the settings gear fade out (style.css `body.chrome-idle`). Any pointer
 // motion, tap or key brings everything back; stopping the spin ends it.
 // The map attribution is deliberately NOT faded: keeping the basemap
 // credit visible is a licence condition.

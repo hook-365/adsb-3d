@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The aircraft shape button fades with the rest of the UI.** It stayed lit in the top corner while the spin hid everything around it (#22).
+
 ---
 
 ## [0.16.1] - 2026-12-11

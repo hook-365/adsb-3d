@@ -2247,11 +2247,17 @@ body.xr-on .airspace-panel {
   transition: opacity 0.7s ease;
 }
 
+/* The shape chip keeps its own hover transitions next to the fade. */
+.shape-chip {
+  transition: opacity 0.7s ease, color 0.12s, border-color 0.12s, background 0.12s;
+}
+
 body.chrome-idle #hud,
 body.chrome-idle #status,
 body.chrome-idle #panel-toggle,
 body.chrome-idle #acars-toggle,
-body.chrome-idle .settings-button {
+body.chrome-idle .settings-button,
+body.chrome-idle .shape-chip {
   opacity: 0;
   pointer-events: none;
 }
